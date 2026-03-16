@@ -1,0 +1,13 @@
+{
+  "name": "consultation-booking",
+  "version": "1.0.0",
+  "description": "학부모 상담 예약 시스템",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

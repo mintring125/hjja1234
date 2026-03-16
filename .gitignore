@@ -1,0 +1,11 @@
+node_modules/
+.omc/
+bookings.json
+cloudflared.err.log
+cloudflared.out.log
+railway-deploy.zip
+railway-env.txt
+ops/cloudflared.err.log
+ops/cloudflared.out.log
+ops/runtime-pids.json
+ops/public-url.txt

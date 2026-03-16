@@ -1,0 +1,9 @@
+node_modules
+.omc
+ops/cloudflared.err.log
+ops/cloudflared.out.log
+ops/runtime-pids.json
+ops/public-url.txt
+cloudflared.err.log
+cloudflared.out.log
+bookings.json

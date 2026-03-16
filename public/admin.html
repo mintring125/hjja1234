@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 - 학부모 상담 예약 관리</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Noto Sans KR', sans-serif; background: #f3f4f6; min-height: 100vh; color: #1e1b4b; }
+
+    .header {
+      background: linear-gradient(135deg, #5B4FCF, #7c6fe0);
+      color: white;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 16px rgba(91,79,207,0.3);
+    }
+    .header h1 { font-size: 18px; font-weight: 700; }
+    .header .subtitle { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    .header a { color: rgba(255,255,255,0.85); font-size: 13px; text-decoration: none; }
+    .header a:hover { color: white; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+
+    .login-box {
+      max-width: 380px;
+      margin: 80px auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px 30px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .login-box .icon { font-size: 40px; margin-bottom: 12px; }
+    .login-box h2 { font-size: 20px; font-weight: 700; color: #5B4FCF; margin-bottom: 8px; }
+    .login-box p { font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+    .login-box input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: 'Noto Sans KR', sans-serif;
+      text-align: center;
+      margin-bottom: 14px;
+      outline: none;
+      letter-spacing: 4px;
+      transition: border-color 0.2s;
+    }
+    .login-box input:focus { border-color: #5B4FCF; }
+    .login-box .error { color: #EF4444; font-size: 13px; margin-bottom: 10px; display: none; }
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #5B4FCF, #7c6fe0);
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(91,79,207,0.3);
+    }
+    .btn-login:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(91,79,207,0.4); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .stat-card .stat-num { font-size: 28px; font-weight: 700; color: #5B4FCF; }
+    .stat-card .stat-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
+    .stat-card.total .stat-num { color: #1e1b4b; }
+    .stat-card.active { background: #5B4FCF; box-shadow: 0 6px 20px rgba(91,79,207,0.4); }
+    .stat-card.active .stat-num { color: white; }
+    .stat-card.active .stat-label { color: rgba(255,255,255,0.85); }
+
+    .filter-bar {
+      background: white;
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .filter-bar label { font-size: 14px; font-weight: 600; color: #374151; white-space: nowrap; }
+    .filter-bar select {
+      padding: 9px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: 'Noto Sans KR', sans-serif;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      background: white;
+    }
+    .filter-bar select:focus { border-color: #5B4FCF; }
+    .btn-refresh,
+    .btn-print {
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-refresh {
+      border: 2px solid #5B4FCF;
+      background: white;
+      color: #5B4FCF;
+    }
+    .btn-refresh:hover { background: #5B4FCF; color: white; }
+    .print-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .btn-print {
+      border: none;
+      color: white;
+    }
+    .btn-print.teacher {
+      background: linear-gradient(135deg, #22C55E, #16a34a);
+    }
+    .btn-print.teacher:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(34,197,94,0.3); }
+    .btn-print.parent {
+      background: linear-gradient(135deg, #0f766e, #0ea5a3);
+    }
+    .btn-print.parent:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,118,110,0.3); }
+
+    .admin-notice {
+      background: white;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border-left: 4px solid #5B4FCF;
+      margin-bottom: 16px;
+    }
+    .admin-notice h3 { font-size: 14px; color: #5B4FCF; margin-bottom: 8px; }
+    .admin-notice p { font-size: 13px; color: #374151; line-height: 1.6; }
+
+    .table-wrapper {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; }
+    thead th {
+      background: #5B4FCF;
+      color: white;
+      padding: 13px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+    }
+    thead th:last-child { text-align: center; }
+    tbody tr { border-bottom: 1px solid #f0eef9; transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #faf9ff; }
+    tbody td { padding: 12px 14px; font-size: 13px; color: #374151; white-space: nowrap; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-type { background: #ede9fe; color: #5B4FCF; }
+    .btn-cancel-row {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: #EF4444;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: block;
+      margin: 0 auto;
+    }
+    .btn-cancel-row:hover { background: #EF4444; color: white; }
+    .empty-state {
+      padding: 60px 20px;
+      text-align: center;
+      color: #9ca3af;
+      font-size: 14px;
+    }
+    .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+    #printScheduleWrap { display: none; }
+    .print-sheet {
+      width: 100%;
+      color: #111827;
+    }
+    .print-sheet.teacher { font-size: 12px; }
+    .print-sheet.parent {
+      font-size: 12px;
+      width: 100%;
+    }
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #111827;
+    }
+    .print-header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .print-header p {
+      font-size: 11px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+    .print-meta {
+      text-align: right;
+      font-size: 10px;
+      color: #374151;
+      white-space: nowrap;
+    }
+    .print-schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .print-schedule-table th,
+    .print-schedule-table td {
+      border: 1px solid #9ca3af;
+      padding: 6px 7px;
+      vertical-align: top;
+    }
+    .print-schedule-table thead th {
+      background: #f3f4f6;
+      color: #111827;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .print-schedule-time {
+      width: 86px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: #fafafa;
+    }
+    .schedule-cell {
+      min-height: 58px;
+      line-height: 1.35;
+    }
+    .schedule-cell strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 2px;
+      color: #111827;
+    }
+    .schedule-line { color: #374151; }
+    .schedule-phone { font-weight: 600; color: #0f172a; }
+    .parent-note {
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 10px;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .teacher-note {
+      margin-top: 8px;
+      font-size: 10px;
+      color: #4b5563;
+    }
+    .parent-letter {
+      border: 2px solid #374151;
+      padding: 28px 28px 32px;
+    }
+    .parent-letter-title {
+      border: 2px solid #111827;
+      text-align: center;
+      padding: 26px 12px;
+      margin-bottom: 22px;
+      background: #f9fafb;
+    }
+    .parent-letter-title h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.5;
+      letter-spacing: -0.5px;
+      color: #111827;
+    }
+    .parent-letter-body {
+      font-size: 14px;
+      line-height: 1.9;
+      color: #111827;
+      margin-bottom: 16px;
+      text-align: justify;
+      text-indent: 1em;
+    }
+    .parent-letter-body p { margin-bottom: 6px; }
+    .parent-letter-body strong {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .parent-homeroom {
+      text-align: right;
+      font-size: 14px;
+      margin-bottom: 18px;
+      color: #374151;
+      font-weight: 500;
+    }
+    .parent-table {
+      margin-bottom: 20px;
+      width: 93%;
+    }
+    .parent-table .print-schedule-time {
+      width: 84px;
+      font-size: 13px;
+    }
+    .parent-table .print-schedule-table {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .parent-table .print-schedule-table th,
+    .parent-table .print-schedule-table td {
+      padding: 11px 8px;
+    }
+    .parent-table .print-schedule-table thead th {
+      font-size: 14px;
+      padding: 12px 8px;
+    }
+    .parent-table .schedule-cell {
+      min-height: 60px;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+      word-break: keep-all;
+      text-align: center;
+    }
+    .parent-table .schedule-cell strong {
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+    .parent-table .schedule-line {
+      font-size: 13px;
+    }
+    .parent-guidelines {
+      border: 1.5px solid #374151;
+      padding: 18px 18px;
+      font-size: 14px;
+      line-height: 1.9;
+      color: #111827;
+    }
+    .parent-guidelines h2 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .parent-guidelines .emphasis {
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+    .parent-guidelines .contact-section {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #d1d5db;
+    }
+    .parent-guidelines .contact-note {
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    @media print {
+      html, body {
+        background: white !important;
+        min-height: auto !important;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #printScheduleWrap,
+      #printScheduleWrap * {
+        visibility: visible !important;
+      }
+      #printScheduleWrap {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+      .print-sheet {
+        page-break-after: avoid;
+      }
+      .print-sheet th,
+      .print-sheet td {
+        page-break-inside: avoid;
+      }
+      .print-sheet.teacher {
+        font-size: 10px;
+      }
+      .print-sheet.teacher .print-header h1 { font-size: 16px; }
+      .print-sheet.teacher .print-header { margin-bottom: 7px; padding-bottom: 6px; }
+      .print-sheet.teacher .print-schedule-table th,
+      .print-sheet.teacher .print-schedule-table td {
+        padding: 4px 5px;
+      }
+      .print-sheet.teacher .print-schedule-table thead th { font-size: 10px; }
+      .print-sheet.teacher .schedule-cell { min-height: 36px; }
+      .print-sheet.teacher .schedule-cell strong { font-size: 10px; }
+      .print-sheet.teacher .print-schedule-time { width: 72px; }
+      .print-sheet.teacher .teacher-note { font-size: 9px; margin-top: 5px; }
+      .print-sheet.parent {
+        width: 100%;
+        max-width: 100%;
+      }
+      .print-sheet.parent .print-schedule-table {
+        table-layout: fixed;
+        width: 100%;
+      }
+      .print-sheet.parent .parent-table .print-schedule-time {
+        width: 72px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 16px 10px 32px; }
+      .filter-bar { gap: 8px; }
+      .print-actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: stretch;
+      }
+      .print-actions .btn-print {
+        flex: 1 1 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>&#128274; 관리자 페이지</h1>
+    <div class="subtitle">황지중앙초등학교 학부모 상담 예약 관리</div>
+  </div>
+  <a href="/">&#8592; 예약 페이지로</a>
+</div>
+
+<div class="container" id="loginSection">
+  <div class="login-box">
+    <div class="icon">&#128274;</div>
+    <h2>관리자 로그인</h2>
+    <p>관리자 비밀번호를 입력해주세요</p>
+    <div class="error" id="loginError">비밀번호가 올바르지 않습니다.</div>
+    <input type="password" id="adminPw" placeholder="비밀번호" inputmode="numeric"
+      onkeydown="if(event.key==='Enter') login()">
+    <button class="btn-login" onclick="login()">로그인</button>
+  </div>
+</div>
+
+<div class="container" id="dashboard" style="display:none;">
+  <div class="admin-notice">
+    <h3>안내사항</h3>
+    <p>학급을 선택한 뒤 교사용 또는 학부모 배포용 출력을 선택하세요. 교사용 출력에는 전화번호가 포함되고, 학부모 배포용 출력에는 전화번호가 제외됩니다.</p>
+  </div>
+
+  <div class="stats-grid" id="statsGrid"></div>
+
+  <div class="filter-bar">
+    <label>학급 필터:</label>
+    <select id="classFilter" onchange="applyClassFilter(this.value)">
+      <option value="">전체</option>
+      <option value="1-1">1학년 1반</option>
+      <option value="2-1">2학년 1반</option>
+      <option value="3-1">3학년 1반</option>
+      <option value="3-2">3학년 2반</option>
+      <option value="4-1">4학년 1반</option>
+      <option value="4-2">4학년 2반</option>
+      <option value="5-1">5학년 1반</option>
+      <option value="5-2">5학년 2반</option>
+      <option value="6-1">6학년 1반</option>
+      <option value="6-2">6학년 2반</option>
+    </select>
+    <button class="btn-refresh" onclick="refresh()">&#8635; 새로고침</button>
+    <div class="print-actions">
+      <button class="btn-print teacher" onclick="printSchedule('teacher')">&#128438; 교사용 출력</button>
+      <button class="btn-print parent" onclick="printSchedule('parent')">&#128438; 학부모 배포용 출력</button>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>학년/반</th>
+            <th>날짜</th>
+            <th>시간</th>
+            <th>학생 이름</th>
+            <th>관계</th>
+            <th>상담 방식</th>
+            <th>전화번호</th>
+            <th>상담 유형</th>
+            <th>신청 시각</th>
+            <th>취소</th>
+          </tr>
+        </thead>
+        <tbody id="bookingTableBody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="empty-icon">&#128203;</div>
+      예약 내역이 없습니다.
+    </div>
+  </div>
+
+  <div id="printScheduleWrap"></div>
+</div>
+
+<script>
+  let adminPassword = '';
+  let currentRows = [];
+  let printPageStyleEl = null;
+
+  const PRINT_DATES = ['2026-03-30', '2026-03-31', '2026-04-01', '2026-04-02', '2026-04-03'];
+  const PRINT_TIMES = [
+    ['14:30', '14:50'],
+    ['14:50', '15:20'],
+    ['15:20', '15:40'],
+    ['15:40', '16:00'],
+    ['16:00', '16:20'],
+    ['16:20', '16:40']
+  ];
+
+  const dateFullLabels = {
+    '2026-03-30': '3/30(월)',
+    '2026-03-31': '3/31(화)',
+    '2026-04-01': '4/1(수)',
+    '2026-04-02': '4/2(목)',
+    '2026-04-03': '4/3(금)'
+  };
+
+  async function login() {
+    const pw = document.getElementById('adminPw').value;
+    if (!pw) return;
+
+    try {
+      const res = await fetch('/api/admin/stats', {
+        headers: { 'X-Admin-Password': pw }
+      });
+      if (res.status === 401) {
+        document.getElementById('loginError').style.display = 'block';
+        return;
+      }
+
+      adminPassword = pw;
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      await loadStats();
+      await loadBookings();
+    } catch {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('adminPw').focus();
+  });
+
+  async function loadStats() {
+    const res = await fetch('/api/admin/stats', {
+      headers: { 'X-Admin-Password': adminPassword }
+    });
+    const data = await res.json();
+    const grid = document.getElementById('statsGrid');
+
+    const totalSlots = 30;
+    let html = `<div class="stat-card total" data-class-key="" onclick="applyClassFilter('')">
+      <div class="stat-num">${data.total}</div>
+      <div class="stat-label">전체 예약</div>
+    </div>`;
+
+    const allClasses = [
+      { grade: 1, cls: 1 }, { grade: 2, cls: 1 },
+      { grade: 3, cls: 1 }, { grade: 3, cls: 2 },
+      { grade: 4, cls: 1 }, { grade: 4, cls: 2 },
+      { grade: 5, cls: 1 }, { grade: 5, cls: 2 },
+      { grade: 6, cls: 1 }, { grade: 6, cls: 2 }
+    ];
+
+    allClasses.forEach(({ grade, cls }) => {
+      const entry = data.byClass.find((item) => item.grade === grade && item.class_num === cls);
+      const count = entry ? entry.count : 0;
+      html += `<div class="stat-card" data-class-key="${grade}-${cls}" onclick="applyClassFilter('${grade}-${cls}')">
+        <div class="stat-num">${count}</div>
+        <div class="stat-label">${grade}학년 ${cls}반 / ${totalSlots}</div>
+      </div>`;
+    });
+
+    grid.innerHTML = html;
+    highlightStatCard(document.getElementById('classFilter').value);
+  }
+
+  async function loadBookings() {
+    const filter = document.getElementById('classFilter').value;
+    let url = '/api/admin/bookings';
+    if (filter) {
+      const [grade, cls] = filter.split('-');
+      url += `?grade=${grade}&class_num=${cls}`;
+    }
+
+    const res = await fetch(url, { headers: { 'X-Admin-Password': adminPassword } });
+    const rows = await res.json();
+    currentRows = Array.isArray(rows) ? rows : [];
+
+    const tbody = document.getElementById('bookingTableBody');
+    const empty = document.getElementById('emptyState');
+
+    if (!currentRows.length) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+    tbody.innerHTML = currentRows.map((row) => `
+      <tr>
+        <td><strong>${row.grade}학년 ${row.class_num}반</strong></td>
+        <td>${dateFullLabels[row.date] || row.date}</td>
+        <td>${row.time_start} ~ ${row.time_end}</td>
+        <td><strong>${esc(row.student_name)}</strong></td>
+        <td>${esc(row.guardian_relation || '-')}</td>
+        <td>${esc(row.consultation_method || '방문')}</td>
+        <td>${esc(row.phone_number || '-')}</td>
+        <td><span class="badge badge-type">${esc(row.consultation_type || '-')}</span></td>
+        <td>${formatDate(row.created_at)}</td>
+        <td><button class="btn-cancel-row" onclick="cancelBooking(${row.id})">취소</button></td>
+      </tr>
+    `).join('');
+  }
+
+  async function cancelBooking(id) {
+    if (!confirm('이 예약을 취소하시겠습니까?')) return;
+    const masterKey = prompt('삭제 마스터키를 입력하세요');
+    if (masterKey === null) return;
+
+    try {
+      const res = await fetch('/api/admin/cancel', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Password': adminPassword
+        },
+        body: JSON.stringify({ id, master_key: masterKey })
+      });
+
+      if (res.ok) {
+        await loadStats();
+        await loadBookings();
+        return;
+      }
+
+      const data = await res.json();
+      alert(data.error || '취소에 실패했습니다.');
+    } catch {
+      alert('서버 오류가 발생했습니다.');
+    }
+  }
+
+  function printSchedule(mode) {
+    const filter = document.getElementById('classFilter').value;
+    if (!filter) {
+      alert('출력 전 학급을 먼저 선택해주세요.');
+      return;
+    }
+
+    const [grade, cls] = filter.split('-');
+    const teacherName = mode === 'parent' ? requestTeacherName(grade, cls) : '';
+    if (mode === 'parent' && teacherName === null) {
+      return;
+    }
+    const title = mode === 'teacher'
+      ? `${grade}학년 ${cls}반 상담 일정표`
+      : `${grade}학년 ${cls}반 학부모 상담 안내표`;
+
+    applyPrintPageStyle(mode);
+    document.getElementById('printScheduleWrap').innerHTML = buildPrintMarkup(mode, title, grade, cls, teacherName);
+    window.print();
+  }
+
+  function buildPrintMarkup(mode, title, grade, cls, teacherName) {
+    const rowsByKey = {};
+    currentRows.forEach((row) => {
+      rowsByKey[`${row.date}|${row.time_start}`] = row;
+    });
+
+    const thead = `<tr><th>시간</th>${PRINT_DATES.map((date) => `<th>${esc(dateFullLabels[date] || date)}</th>`).join('')}</tr>`;
+    const tbody = PRINT_TIMES.map(([start, end]) => {
+      const cells = PRINT_DATES.map((date) => {
+        const row = rowsByKey[`${date}|${start}`];
+        return `<td>${buildScheduleCell(row, mode)}</td>`;
+      }).join('');
+      return `<tr><td class="print-schedule-time">${start} ~ ${end}</td>${cells}</tr>`;
+    }).join('');
+
+    if (mode === 'parent') {
+      return buildParentPrintMarkup(title, grade, cls, thead, tbody, teacherName);
+    }
+
+    return `
+      <section class="print-sheet ${mode}">
+        <div class="print-header">
+          <div>
+            <h1>${esc(title)}</h1>
+            <p>황지중앙초등학교 2026학년도 1학기 상담주간</p>
+            <p>${grade}학년 ${cls}반</p>
+          </div>
+          <div class="print-meta">
+            <div>출력 구분: 교사용</div>
+            <div>출력 시각: ${esc(formatNow())}</div>
+          </div>
+        </div>
+        <table class="print-schedule-table">
+          <thead>${thead}</thead>
+          <tbody>${tbody}</tbody>
+        </table>
+        <div class="teacher-note">교사용 출력에는 전화번호가 포함됩니다. 배부 전에는 학부모용 출력을 사용하세요.</div>
+      </section>
+    `;
+  }
+
+  function buildParentPrintMarkup(title, grade, cls, thead, tbody, teacherName) {
+    const safeTeacherName = esc(teacherName || '미입력');
+    return `
+      <section class="print-sheet parent">
+        <div class="parent-letter">
+          <div class="parent-letter-title">
+            <h1>황지중앙초등학교 ${grade}학년 ${cls}반<br>[학부모 상담주간] 상담 일자를 알려드립니다.</h1>
+          </div>
+          <div class="parent-letter-body">
+            <p>[1학기 학부모 상담주간]에 대하여 많은 관심을 가지고 상담신청서를 보내주신 학부모님들께 깊은 감사드립니다.</p>
+            <p>상담신청서를 참고로 하여 <strong>조정된 상담 일자</strong>를 다음과 같이 알려드립니다. 학부모님들께서는 정해진 날짜에 상담이 이루어질 수 있도록 협조해 주시길 바라며 만일 <strong>개인 사정으로 인하여 약속된 시간에 상담이 불가능할 경우에는 미리 연락주시기 바랍니다.</strong></p>
+          </div>
+          <div class="parent-homeroom">${grade}학년 ${cls}반 &nbsp; 담임 ${safeTeacherName}</div>
+          <div class="parent-table">
+            <table class="print-schedule-table">
+              <thead>${thead}</thead>
+              <tbody>${tbody}</tbody>
+            </table>
+          </div>
+          <div class="parent-guidelines">
+            <h2>【 유의사항 】</h2>
+            <div>1. 날짜와 시간을 확인하셔서 신청해 주시기 바랍니다.</div>
+            <div>2. 상담시간은 신청된 순서대로 자동 배정되었습니다.</div>
+            <div class="emphasis">3. 시간을 변경하거나 추가로 상담을 원하시면 연락 주시기 바랍니다.</div>
+            <div>4. 출장 및 업무 등 학교사정에 따라 상담시간은 다소 조정될 수 있습니다.</div>
+            <div class="contact-section">
+              <div class="contact-note">【 상담방법 】</div>
+              <div>전화상담은 상담시간에 담임교사가 휴대전화로 연락드리겠습니다.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function buildScheduleCell(row, mode) {
+    if (!row) {
+      return '<div class="schedule-cell"></div>';
+    }
+
+    const lines = [
+      `<strong>${esc(row.student_name)}</strong>`,
+      `<div class="schedule-line">${esc(row.consultation_method || '방문')}</div>`
+    ];
+
+    if (mode === 'teacher') {
+      lines.splice(1, 0, `<div class="schedule-line">${esc(row.guardian_relation || '-')}</div>`);
+      lines.push(`<div class="schedule-line schedule-phone">${esc(formatPhone(row.phone_number || '-'))}</div>`);
+      lines.push(`<div class="schedule-line">${esc(row.consultation_type || '-')}</div>`);
+    }
+
+    return `<div class="schedule-cell">${lines.join('')}</div>`;
+  }
+
+  async function refresh() {
+    await loadStats();
+    await loadBookings();
+  }
+
+  function applyClassFilter(value) {
+    const select = document.getElementById('classFilter');
+    select.value = value;
+    highlightStatCard(value);
+    loadBookings();
+  }
+
+  function highlightStatCard(value) {
+    document.querySelectorAll('.stat-card').forEach(card => card.classList.remove('active'));
+    const cards = document.querySelectorAll('.stat-card');
+    if (value === '') {
+      cards[0] && cards[0].classList.add('active');
+    } else {
+      cards.forEach(card => {
+        if (card.dataset.classKey === value) card.classList.add('active');
+      });
+    }
+  }
+
+  function requestTeacherName(grade, cls) {
+    let initialValue = '';
+    try {
+      initialValue = localStorage.getItem(`teacherName:${grade}-${cls}`) || '';
+    } catch {}
+
+    const value = prompt(`${grade}학년 ${cls}반 담임명을 입력하세요.`, initialValue);
+    if (value === null) {
+      return null;
+    }
+
+    const trimmed = value.trim();
+    try {
+      localStorage.setItem(`teacherName:${grade}-${cls}`, trimmed);
+    } catch {}
+    return trimmed;
+  }
+
+  function applyPrintPageStyle(mode) {
+    if (!printPageStyleEl) {
+      printPageStyleEl = document.createElement('style');
+      printPageStyleEl.id = 'dynamic-print-page-style';
+      document.head.appendChild(printPageStyleEl);
+    }
+
+    const pageRule = mode === 'parent'
+      ? '@page { size: A4 portrait; margin: 8mm; }'
+      : '@page { size: A4 landscape; margin: 9mm; }';
+
+    printPageStyleEl.textContent = `@media print { ${pageRule} }`;
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '-';
+    const date = new Date(iso);
+    return `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function formatNow() {
+    const date = new Date();
+    return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function formatPhone(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (digits.length === 11) {
+      return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+    }
+    if (digits.length === 10) {
+      return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+    }
+    return value || '-';
+  }
+
+  function esc(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+</script>
+</body>
+</html>
